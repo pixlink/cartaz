@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cartaz Story - Instalação de Jogos</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#0b0d14; color:#fff; margin:0; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#070913; color:#fff; margin:0; }
     .wrap { max-width: 980px; margin: 28px auto; padding: 0 16px; }
     h1 { font-size: 18px; font-weight: 700; margin: 0 0 12px; opacity: .9; }
-    canvas { width: 100%; max-width: 420px; border-radius: 18px; box-shadow: 0 12px 50px rgba(0,0,0,.45); display:block; }
+    canvas { width: 100%; max-width: 420px; border-radius: 18px; box-shadow: 0 18px 70px rgba(0,0,0,.55); display:block; background:#000; }
     .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
     .panel { max-width: 480px; }
     button {
@@ -16,15 +16,15 @@
       padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid rgba(255,255,255,.18);
-      background: #11162a;
+      background: linear-gradient(180deg, #131a35, #0e1326);
       color: #fff;
       cursor: pointer;
-      font-weight: 800;
+      font-weight: 900;
+      letter-spacing: .02em;
     }
-    button:hover { background:#151c35; }
-    .hint { margin-top:10px; font-size: 13px; color: rgba(255,255,255,.7); line-height: 1.35; }
+    button:hover { filter: brightness(1.08); }
+    .hint { margin-top:10px; font-size: 13px; color: rgba(255,255,255,.72); line-height: 1.35; }
     .small { font-size: 12px; opacity: .75; margin-top: 8px; }
-    code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -37,11 +37,12 @@
       <div class="panel">
         <button id="download">Baixar PNG (1080x1920)</button>
         <div class="hint">
-          Dica: depois de baixar, poste nos Stories do Instagram/WhatsApp Status.<br/>
-          WhatsApp do anúncio: <b>(51) 99589-1949</b>
+          WhatsApp do anúncio: <b>(51) 99589-1949</b><br/>
+          (clique no cartaz para abrir o WhatsApp)
         </div>
         <div class="small">
-          Se quiser, eu personalizo com: seu nome/logo, cidade/bairro, “a partir de R$…”, consoles suportados, e estilo de cor.
+          Quer colocar personagens reais? Envie imagens (PNG/JPG) que você tenha direito de usar ou me diga um estilo “genérico”
+          (ex.: “soldado sci‑fi”, “carro de corrida”, “dragão”, “robô”).
         </div>
       </div>
     </div>
@@ -52,9 +53,8 @@
     const canvas = document.getElementById("c");
     const ctx = canvas.getContext("2d");
 
-    const WHATS = "51 99589-1949";
     const WHATS_DISPLAY = "(51) 99589-1949";
-    const WHATS_LINK = "https://wa.me/55" + WHATS.replace(/\D/g, "") + "?text=" + encodeURIComponent("Olá! Quero instalar jogos no meu console.");
+    const WHATS_LINK = "https://wa.me/5551995891949?text=" + encodeURIComponent("Olá! Quero instalar jogos no meu PlayStation/Xbox.");
 
     function rrect(ctx, x, y, w, h, r) {
       const rr = Math.min(r, w/2, h/2);
@@ -67,79 +67,118 @@
       ctx.closePath();
     }
 
+    function drawScanlines() {
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = "#000";
+      for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+      ctx.restore();
+    }
+
+    function drawNoise() {
+      // leve “grain” sem pesar demais
+      const img = ctx.getImageData(0, 0, W, H);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4 * 17) { // pula pixels pra ser rápido
+        const v = (Math.random() * 22) | 0;
+        d[i] = Math.min(255, d[i] + v);
+        d[i+1] = Math.min(255, d[i+1] + v);
+        d[i+2] = Math.min(255, d[i+2] + v);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
     function drawBackground() {
-      // fundo gradiente
+      // fundo “aurora”
       const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, "#070A12");
-      g.addColorStop(0.35, "#0C1230");
-      g.addColorStop(0.7, "#0A2B2B");
-      g.addColorStop(1, "#070A12");
+      g.addColorStop(0, "#050611");
+      g.addColorStop(0.35, "#0B1240");
+      g.addColorStop(0.70, "#053A33");
+      g.addColorStop(1, "#050611");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
-      // “luzes” neon
-      const glow1 = ctx.createRadialGradient(260, 360, 10, 260, 360, 520);
-      glow1.addColorStop(0, "rgba(108,99,255,0.55)");
-      glow1.addColorStop(1, "rgba(108,99,255,0)");
-      ctx.fillStyle = glow1;
-      ctx.fillRect(0,0,W,H);
+      // blobs
+      const b1 = ctx.createRadialGradient(250, 280, 10, 250, 280, 560);
+      b1.addColorStop(0, "rgba(124,92,255,0.62)");
+      b1.addColorStop(1, "rgba(124,92,255,0)");
+      ctx.fillStyle = b1; ctx.fillRect(0,0,W,H);
 
-      const glow2 = ctx.createRadialGradient(820, 520, 10, 820, 520, 640);
-      glow2.addColorStop(0, "rgba(0,255,204,0.38)");
-      glow2.addColorStop(1, "rgba(0,255,204,0)");
-      ctx.fillStyle = glow2;
-      ctx.fillRect(0,0,W,H);
+      const b2 = ctx.createRadialGradient(860, 520, 10, 860, 520, 720);
+      b2.addColorStop(0, "rgba(0,255,204,0.42)");
+      b2.addColorStop(1, "rgba(0,255,204,0)");
+      ctx.fillStyle = b2; ctx.fillRect(0,0,W,H);
 
-      const glow3 = ctx.createRadialGradient(540, 1500, 10, 540, 1500, 760);
-      glow3.addColorStop(0, "rgba(255,77,109,0.25)");
-      glow3.addColorStop(1, "rgba(255,77,109,0)");
-      ctx.fillStyle = glow3;
-      ctx.fillRect(0,0,W,H);
+      const b3 = ctx.createRadialGradient(520, 1560, 10, 520, 1560, 880);
+      b3.addColorStop(0, "rgba(255,77,109,0.28)");
+      b3.addColorStop(1, "rgba(255,77,109,0)");
+      ctx.fillStyle = b3; ctx.fillRect(0,0,W,H);
 
-      // textura pontilhada leve
-      ctx.globalAlpha = 0.06;
-      ctx.fillStyle = "#ffffff";
-      for (let y = 120; y < H; y += 22) {
-        for (let x = 80; x < W; x += 22) {
-          ctx.fillRect(x, y, 2, 2);
-        }
+      // estrelas/partículas
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      for (let i = 0; i < 220; i++) {
+        const x = Math.random() * W;
+        const y = Math.random() * H;
+        const r = Math.random() * 2.2;
+        const a = 0.15 + Math.random() * 0.55;
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
-    function drawTopBadges() {
-      // chips PS / Xbox
+    function drawGlowFrame() {
+      // moldura neon leve
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.shadowColor = "rgba(124,92,255,0.75)";
+      ctx.shadowBlur = 28;
+      ctx.strokeStyle = "rgba(124,92,255,0.22)";
+      ctx.lineWidth = 10;
+      rrect(ctx, 48, 48, W - 96, H - 96, 44);
+      ctx.stroke();
+
+      ctx.shadowColor = "rgba(0,255,204,0.65)";
+      ctx.shadowBlur = 24;
+      ctx.strokeStyle = "rgba(0,255,204,0.16)";
+      ctx.lineWidth = 6;
+      rrect(ctx, 66, 66, W - 132, H - 132, 38);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawChips() {
       const chips = [
-        { text: "PLAYSTATION", color: "#6C63FF" },
+        { text: "PLAYSTATION", color: "#7C5CFF" },
         { text: "XBOX",        color: "#00FFCC" },
       ];
 
-      let x = 86, y = 92;
+      let x = 92, y = 96;
       for (const c of chips) {
         ctx.save();
         ctx.font = "900 34px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-        const padX = 22, padY = 12;
+        const padX = 22;
         const tw = ctx.measureText(c.text).width;
         const w = tw + padX*2;
-        const h = 58;
+        const h = 60;
 
-        // fundo
         ctx.globalAlpha = 0.16;
         ctx.fillStyle = c.color;
         rrect(ctx, x, y, w, h, 18);
         ctx.fill();
 
-        // borda
         ctx.globalAlpha = 0.35;
         ctx.strokeStyle = c.color;
         ctx.lineWidth = 2;
         rrect(ctx, x, y, w, h, 18);
         ctx.stroke();
 
-        // texto
         ctx.globalAlpha = 1;
         ctx.fillStyle = "#EAF2FF";
-        ctx.fillText(c.text, x + padX, y + 40);
+        ctx.fillText(c.text, x + padX, y + 41);
 
         ctx.restore();
         x += w + 16;
@@ -148,154 +187,202 @@
 
     function drawTitle() {
       ctx.save();
-      // Título grande
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "900 96px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("INSTALAÇÃO", 86, 290);
-      ctx.fillText("DE JOGOS", 86, 390);
+      ctx.font = "1000 98px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("INSTALAÇÃO", 92, 300);
+      ctx.fillText("DE JOGOS", 92, 404);
 
-      // Sub
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = "#CFE3FF";
-      ctx.font = "700 44px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("Milhares de títulos disponíveis", 86, 468);
-
-      // Linha de destaque
+      // brilho no texto
+      ctx.globalAlpha = 0.55;
+      ctx.shadowColor = "rgba(124,92,255,0.85)";
+      ctx.shadowBlur = 26;
+      ctx.fillText("INSTALAÇÃO", 92, 300);
+      ctx.shadowColor = "rgba(0,255,204,0.70)";
+      ctx.shadowBlur = 22;
+      ctx.fillText("DE JOGOS", 92, 404);
+      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "rgba(215,235,255,0.92)";
+      ctx.font = "800 44px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Milhares de jogos • lançamentos • clássicos", 92, 485);
+
       ctx.fillStyle = "rgba(255,255,255,0.14)";
-      ctx.fillRect(86, 505, 908, 4);
+      ctx.fillRect(92, 520, 896, 4);
+      ctx.restore();
+    }
+
+    function drawCharacterSilhouette(x, y, scale, colorA, colorB) {
+      // Silhueta “genérica” gamer/hero (não é personagem de marca)
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // glow
+      ctx.shadowColor = colorA;
+      ctx.shadowBlur = 30;
+      ctx.globalAlpha = 0.35;
+
+      // cabeça
+      ctx.fillStyle = colorA;
+      ctx.beginPath();
+      ctx.arc(0, -140, 48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // corpo
+      ctx.fillStyle = colorB;
+      ctx.beginPath();
+      ctx.moveTo(-70, -90);
+      ctx.lineTo(70, -90);
+      ctx.lineTo(95, 70);
+      ctx.lineTo(-95, 70);
+      ctx.closePath();
+      ctx.fill();
+
+      // braço com “arma/controle” abstrato
+      ctx.fillStyle = colorA;
+      ctx.beginPath();
+      ctx.roundRect(-160, -50, 110, 32, 14);
+      ctx.roundRect(50, -50, 130, 32, 14);
+      ctx.fill();
+
+      // detalhes
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(-90, -20, 180, 8);
 
       ctx.restore();
     }
 
-    function drawFeatures() {
+    function drawFeaturesCard() {
       ctx.save();
+      const x = 92, y = 600, w = 896, h = 660;
 
-      const boxX = 86, boxY = 570, boxW = 908, boxH = 620;
-      // card semitransparente
-      ctx.fillStyle = "rgba(10, 14, 28, 0.62)";
-      rrect(ctx, boxX, boxY, boxW, boxH, 26);
+      // card com blur fake (camadas)
+      ctx.fillStyle = "rgba(8, 10, 22, 0.55)";
+      rrect(ctx, x, y, w, h, 30);
       ctx.fill();
 
-      // borda leve
       ctx.strokeStyle = "rgba(255,255,255,0.14)";
       ctx.lineWidth = 2;
-      rrect(ctx, boxX, boxY, boxW, boxH, 26);
+      rrect(ctx, x, y, w, h, 30);
       ctx.stroke();
 
-      // lista
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 48px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("CATÁLOGO COMPLETO", x + 44, y + 98);
+
       const items = [
-        "Lançamentos e clássicos",
-        "Retros • infantis • ação • corrida • futebol",
-        "Vários gêneros e coleções",
-        "Atendimento rápido pelo WhatsApp",
+        "Lançamentos • clássicos • coleções",
+        "Retros • infantis • corrida • ação",
+        "Vários gêneros e pacotes",
+        "Atendimento rápido no WhatsApp",
       ];
 
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "800 46px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("O que você encontra:", boxX + 44, boxY + 92);
-
-      ctx.font = "650 40px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.font = "750 40px system-ui, -apple-system, Segoe UI, Roboto, Arial";
       ctx.fillStyle = "rgba(255,255,255,0.92)";
 
-      let y = boxY + 170;
+      let yy = y + 180;
       for (const it of items) {
-        // bolinha neon
+        // marcador neon
         ctx.beginPath();
         ctx.fillStyle = "rgba(0,255,204,0.95)";
-        ctx.arc(boxX + 58, y - 12, 8, 0, Math.PI * 2);
+        ctx.arc(x + 58, yy - 12, 8, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.fillText(it, boxX + 84, y);
-        y += 88;
+        ctx.fillText(it, x + 84, yy);
+        yy += 92;
       }
 
-      // mini disclaimer
-      ctx.fillStyle = "rgba(255,255,255,0.60)";
-      ctx.font = "600 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("Consulte disponibilidade e compatibilidade do seu console.", boxX + 44, boxY + boxH - 44);
+      ctx.fillStyle = "rgba(255,255,255,0.62)";
+      ctx.font = "650 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Consulte disponibilidade e compatibilidade do seu console.", x + 44, y + h - 44);
 
       ctx.restore();
     }
 
     function drawCTA() {
       ctx.save();
+      const x = 92, y = 1320, w = 896, h = 480;
 
-      // CTA box
-      const x = 86, y = 1260, w = 908, h = 460;
-
-      // gradiente do CTA
       const g = ctx.createLinearGradient(x, y, x + w, y + h);
-      g.addColorStop(0, "rgba(108,99,255,0.26)");
-      g.addColorStop(0.5, "rgba(0,255,204,0.18)");
+      g.addColorStop(0, "rgba(124,92,255,0.28)");
+      g.addColorStop(0.55, "rgba(0,255,204,0.18)");
       g.addColorStop(1, "rgba(255,77,109,0.16)");
 
       ctx.fillStyle = g;
-      rrect(ctx, x, y, w, h, 28);
+      rrect(ctx, x, y, w, h, 32);
       ctx.fill();
 
       ctx.strokeStyle = "rgba(255,255,255,0.16)";
       ctx.lineWidth = 2;
-      rrect(ctx, x, y, w, h, 28);
+      rrect(ctx, x, y, w, h, 32);
       ctx.stroke();
 
-      // título CTA
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "900 58px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("CHAME NO WHATSAPP", x + 44, y + 110);
+      ctx.font = "1000 58px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("CHAME AGORA", x + 44, y + 110);
 
-      // número grande
-      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
       ctx.font = "900 74px system-ui, -apple-system, Segoe UI, Roboto, Arial";
       ctx.fillText(WHATS_DISPLAY, x + 44, y + 205);
 
-      // botão fake
-      const bx = x + 44, by = y + 260, bw = 820, bh = 120;
+      // botão
+      const bx = x + 44, by = y + 270, bw = 808, bh = 126;
+      ctx.shadowColor = "rgba(0,255,204,0.65)";
+      ctx.shadowBlur = 22;
       ctx.fillStyle = "rgba(0,255,204,0.92)";
-      rrect(ctx, bx, by, bw, bh, 22);
+      rrect(ctx, bx, by, bw, bh, 24);
       ctx.fill();
 
+      ctx.shadowBlur = 0;
       ctx.fillStyle = "#041016";
       ctx.font = "1000 44px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("CLIQUE PARA ORÇAMENTO", bx + 54, by + 76);
+      ctx.fillText("ORÇAMENTO NO WHATSAPP", bx + 46, by + 80);
 
-      // rodapé
-      ctx.fillStyle = "rgba(255,255,255,0.70)";
-      ctx.font = "650 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("Promoções e pacotes • Atendimento por mensagem", x + 44, y + h - 44);
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.font = "700 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Promoções e pacotes • Atendimento por mensagem", x + 44, y + h - 46);
 
       ctx.restore();
 
-      // “hotspot” clicável (no browser) para abrir WhatsApp
       canvas.style.cursor = "pointer";
-      canvas.addEventListener("click", (ev) => {
-        // abre em nova aba: funciona no PC; no celular costuma abrir o WhatsApp
-        window.open(WHATS_LINK, "_blank", "noopener,noreferrer");
-      }, { once: true });
+      canvas.addEventListener("click", () => window.open(WHATS_LINK, "_blank", "noopener,noreferrer"), { once: true });
     }
 
     function drawFooterTag() {
       ctx.save();
-      ctx.globalAlpha = 0.75;
-      ctx.fillStyle = "rgba(255,255,255,0.12)";
-      rrect(ctx, 86, 1760, 908, 92, 20);
+      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = "rgba(255,255,255,0.10)";
+      rrect(ctx, 92, 1820, 896, 78, 20);
       ctx.fill();
 
       ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "700 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-      ctx.fillText("PlayStation • Xbox • Lançamentos • Retros • Infantis", 120, 1818);
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = "750 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("PlayStation • Xbox • Lançamentos • Retros • Infantis", 130, 1870);
       ctx.restore();
     }
 
     function render() {
       drawBackground();
-      drawTopBadges();
+
+      // “personagens” genéricos em segundo plano
+      drawCharacterSilhouette(875, 780, 1.15, "rgba(124,92,255,0.75)", "rgba(10,12,28,0.95)");
+      drawCharacterSilhouette(240, 870, 0.95, "rgba(0,255,204,0.65)", "rgba(10,12,28,0.92)");
+      drawCharacterSilhouette(620, 930, 0.85, "rgba(255,77,109,0.55)", "rgba(10,12,28,0.90)");
+
+      drawGlowFrame();
+      drawChips();
       drawTitle();
-      drawFeatures();
+      drawFeaturesCard();
       drawCTA();
       drawFooterTag();
+
+      drawScanlines();
+      drawNoise();
     }
 
     function downloadPng() {
