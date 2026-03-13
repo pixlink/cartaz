@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cartaz Story - Instalação de Jogos</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#0b0d14; color:#fff; margin:0; }
+    .wrap { max-width: 980px; margin: 28px auto; padding: 0 16px; }
+    h1 { font-size: 18px; font-weight: 700; margin: 0 0 12px; opacity: .9; }
+    canvas { width: 100%; max-width: 420px; border-radius: 18px; box-shadow: 0 12px 50px rgba(0,0,0,.45); display:block; }
+    .row { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+    .panel { max-width: 480px; }
+    button {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: #11162a;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    button:hover { background:#151c35; }
+    .hint { margin-top:10px; font-size: 13px; color: rgba(255,255,255,.7); line-height: 1.35; }
+    .small { font-size: 12px; opacity: .75; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cartaz (Story 1080×1920) • Instalação de jogos</h1>
+
+    <div class="row">
+      <canvas id="c" width="1080" height="1920" aria-label="Prévia do cartaz"></canvas>
+
+      <div class="panel">
+        <button id="download">Baixar PNG (1080x1920)</button>
+        <div class="hint">
+          WhatsApp do anúncio: <b>(51) 99589-1949</b><br/>
+          (clique no cartaz para abrir o WhatsApp)
+        </div>
+        <div class="small">
+          Abra esta página e clique em “Baixar PNG” para salvar a imagem do Story.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const W = 1080, H = 1920;
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+
+    const WHATS_DISPLAY = "(51) 99589-1949";
+    const WHATS_LINK = "https://wa.me/5551995891949?text=" + encodeURIComponent("Olá! Quero instalar jogos no meu PlayStation/Xbox.");
+
+    function rrect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawBackground() {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#070A12");
+      g.addColorStop(0.35, "#0C1230");
+      g.addColorStop(0.7, "#0A2B2B");
+      g.addColorStop(1, "#070A12");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow1 = ctx.createRadialGradient(260, 360, 10, 260, 360, 520);
+      glow1.addColorStop(0, "rgba(108,99,255,0.55)");
+      glow1.addColorStop(1, "rgba(108,99,255,0)");
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0,0,W,H);
+
+      const glow2 = ctx.createRadialGradient(820, 520, 10, 820, 520, 640);
+      glow2.addColorStop(0, "rgba(0,255,204,0.38)");
+      glow2.addColorStop(1, "rgba(0,255,204,0)");
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0,0,W,H);
+
+      const glow3 = ctx.createRadialGradient(540, 1500, 10, 540, 1500, 760);
+      glow3.addColorStop(0, "rgba(255,77,109,0.25)");
+      glow3.addColorStop(1, "rgba(255,77,109,0)");
+      ctx.fillStyle = glow3;
+      ctx.fillRect(0,0,W,H);
+
+      ctx.globalAlpha = 0.06;
+      ctx.fillStyle = "#ffffff";
+      for (let y = 120; y < H; y += 22) for (let x = 80; x < W; x += 22) ctx.fillRect(x, y, 2, 2);
+      ctx.globalAlpha = 1;
+    }
+
+    function drawChips() {
+      const chips = [
+        { text: "PLAYSTATION", color: "#6C63FF" },
+        { text: "XBOX",        color: "#00FFCC" },
+      ];
+
+      let x = 86, y = 92;
+      for (const c of chips) {
+        ctx.font = "900 34px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+        const padX = 22, padY = 12;
+        const tw = ctx.measureText(c.text).width;
+        const w = tw + padX*2;
+        const h = 58;
+
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = c.color;
+        rrect(ctx, x, y, w, h, 18);
+        ctx.fill();
+
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 2;
+        rrect(ctx, x, y, w, h, 18);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#EAF2FF";
+        ctx.fillText(c.text, x + padX, y + 40);
+
+        x += w + 16;
+      }
+    }
+
+    function drawTitle() {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 96px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("INSTALAÇÃO", 86, 290);
+      ctx.fillText("DE JOGOS", 86, 390);
+
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = "#CFE3FF";
+      ctx.font = "700 44px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Milhares de jogos disponíveis", 86, 468);
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      ctx.fillRect(86, 505, 908, 4);
+    }
+
+    function drawFeatures() {
+      const boxX = 86, boxY = 570, boxW = 908, boxH = 620;
+
+      ctx.fillStyle = "rgba(10, 14, 28, 0.62)";
+      rrect(ctx, boxX, boxY, boxW, boxH, 26);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 2;
+      rrect(ctx, boxX, boxY, boxW, boxH, 26);
+      ctx.stroke();
+
+      const items = [
+        "Lançamentos e clássicos",
+        "Retros • infantis • ação • corrida • futebol",
+        "Vários gêneros e coleções",
+        "Atendimento rápido pelo WhatsApp",
+      ];
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 46px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Catálogo:", boxX + 44, boxY + 92);
+
+      ctx.font = "650 40px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+
+      let y = boxY + 170;
+      for (const it of items) {
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(0,255,204,0.95)";
+        ctx.arc(boxX + 58, y - 12, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillText(it, boxX + 84, y);
+        y += 88;
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.60)";
+      ctx.font = "600 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Consulte disponibilidade e compatibilidade do seu console.", boxX + 44, boxY + boxH - 44);
+    }
+
+    function drawCTA() {
+      const x = 86, y = 1260, w = 908, h = 460;
+
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, "rgba(108,99,255,0.26)");
+      g.addColorStop(0.5, "rgba(0,255,204,0.18)");
+      g.addColorStop(1, "rgba(255,77,109,0.16)");
+
+      ctx.fillStyle = g;
+      rrect(ctx, x, y, w, h, 28);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 2;
+      rrect(ctx, x, y, w, h, 28);
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 58px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("CHAME NO WHATSAPP", x + 44, y + 110);
+
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.font = "900 74px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText(WHATS_DISPLAY, x + 44, y + 205);
+
+      const bx = x + 44, by = y + 260, bw = 820, bh = 120;
+      ctx.fillStyle = "rgba(0,255,204,0.92)";
+      rrect(ctx, bx, by, bw, bh, 22);
+      ctx.fill();
+
+      ctx.fillStyle = "#041016";
+      ctx.font = "1000 44px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("CLIQUE PARA ORÇAMENTO", bx + 54, by + 76);
+
+      ctx.fillStyle = "rgba(255,255,255,0.70)";
+      ctx.font = "650 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("Promoções e pacotes • Atendimento por mensagem", x + 44, y + h - 44);
+
+      canvas.style.cursor = "pointer";
+      canvas.addEventListener("click", () => window.open(WHATS_LINK, "_blank", "noopener,noreferrer"), { once: true });
+    }
+
+    function drawFooterTag() {
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      rrect(ctx, 86, 1760, 908, 92, 20);
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.font = "700 28px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+      ctx.fillText("PlayStation • Xbox • Lançamentos • Retros • Infantis", 120, 1818);
+    }
+
+    function render() {
+      drawBackground();
+      drawChips();
+      drawTitle();
+      drawFeatures();
+      drawCTA();
+      drawFooterTag();
+    }
+
+    function downloadPng() {
+      const a = document.createElement("a");
+      a.download = "cartaz-story-instalacao-jogos.png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    }
+
+    document.getElementById("download").addEventListener("click", downloadPng);
+    render();
+  </script>
+</body>
+</html>
